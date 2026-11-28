@@ -10,6 +10,9 @@ from urllib.parse import quote
 import urllib.request
 import bleach
 import markdown
+import os
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +22,7 @@ BASE_URL = "https://garanggati.web.id"
 WELLBEING_APK_URL = "https://github.com/husnulirdoq/wellbeing-flet2/releases/download/build-36/wellbeing-tracker.apk"
 GA4_MEASUREMENT_ID = "G-9XYG7QZPFV"
 FIREBASE_PROJECT_ID = "ruang-41bfe"
-FIREBASE_API_KEY = "AIzaSyAzqxcBspb8EDiqiMVt48tVuW3ncerE4FI"
+FIREBASE_API_KEY = os.environ.get("FIREBASE_BUILD_API_KEY") or "AIzaSyAzqxcBspb8EDiqiMVt48tVuW3ncerE4FI"
 SITE_NAME = "Ruang"
 SITE_DESCRIPTION = "Catatan tentang filsafat, bahasa, teknologi, dan cara belajar."
 ALLOWED_TAGS = {
