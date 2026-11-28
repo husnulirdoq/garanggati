@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import quote
 import urllib.request
+import urllib.error
 import bleach
 import markdown
 import os
@@ -613,6 +614,7 @@ def firestore_value(value):
 
 
 def fetch_firestore_posts():
+    print(f"Sumber key Firestore: {'secret' if os.environ.get('FIREBASE_BUILD_API_KEY') else 'fallback'}")
     base = (
         f"https://firestore.googleapis.com/v1/projects/{FIREBASE_PROJECT_ID}"
         f"/databases/(default)/documents/posts"
@@ -630,9 +632,14 @@ def fetch_firestore_posts():
             page_token = payload.get("nextPageToken", "")
             if not page_token:
                 break
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")
+        print(f"Peringatan: Firestore HTTP {error.code}. Detail: {detail}")
+        return []
     except Exception as error:
         print(f"Peringatan: post Firestore gagal diambil ({error}). Build lanjut tanpa post Firestore.")
         return []
+
 
     posts = []
     for document in documents:
