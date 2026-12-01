@@ -39,22 +39,26 @@ self.addEventListener("fetch", (event) => {
             : url.pathname.startsWith("/shop")
               ? "/shop/index.html"
               : "/index.html";
-          return (await caches.match(event.request)) || (await caches.match(fallback));
+          return (
+            (await caches.match(event.request, { ignoreSearch: true })) ||
+            (await caches.match(fallback))
+          );
         }),
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request)
+      .then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      });
-    }),
+      })
+      .catch(async () =>
+        (await caches.match(event.request, { ignoreSearch: true })) || Response.error(),
+      ),
   );
 });

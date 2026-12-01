@@ -88,6 +88,8 @@ python3 -m http.server 8000 --directory _site
 
 Buka `http://localhost:8000`. Untuk login lokal, tambahkan `localhost` ke Authorized domains Firebase. Hasil build tersimpan di `_site/` dan `dist/` (keduanya tidak perlu di-commit).
 
+Service worker mencoba jaringan terlebih dahulu untuk halaman dan aset same-origin, lalu memperbarui cache untuk penggunaan offline. Jika jaringan gagal, halaman dan aset yang pernah dimuat akan digunakan dari cache; perubahan situs tidak perlu menunggu versi cache dinaikkan manual.
+
 ## Publikasi
 
 Workflow `.github/workflows/pages.yml` membangun situs dan menerbitkan `_site` ke GitHub Pages pada setiap push ke `main`. Domain `garanggati.web.id` dan sitemap halaman publik serta artikel Markdown (`/sitemap.xml`) sudah dikonfigurasi.
