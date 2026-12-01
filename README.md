@@ -43,16 +43,17 @@ Karena GitHub Pages tidak menjalankan server, isi Firestore dimuat oleh browser.
 
 ## Newsfeed
 
-Halaman utama memiliki bagian headline untuk Bitcoin, Keuangan, dan Teknologi yang mengambil feed RSS publik Cointelegraph (`/rss/tag/bitcoin`, `/rss/tag/business`, `/rss/tag/technology`) melalui proxy CORS stateless di `workers/cointelegraph-rss-proxy/` tanpa database atau cache tambahan, sehingga feed dapat dimuat ulang langsung dari browser.
+Halaman utama memiliki bagian headline untuk Bitcoin, Keuangan, dan Teknologi yang mengambil feed RSS publik Cointelegraph (`/rss/tag/bitcoin`, `/rss/tag/business`, `/rss/tag/technology`) melalui Cloudflare Worker di `https://rss.garanggati.web.id/`. Worker meneruskan hanya feed Cointelegraph yang diizinkan, memakai cache edge lima menit, dan memberi akses CORS untuk domain situs serta localhost.
 
 ### Setup Cloudflare Worker untuk RSS CORS (gratis)
 
-1. Masuk ke [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Create Worker** (atau deploy dari `workers/cointelegraph-rss-proxy/` menggunakan `npx wrangler deploy`).
-2. Salin isi `workers/cointelegraph-rss-proxy/worker.js` ke editor Worker, lalu tekan **Deploy**.
-3. Salin URL Worker (contoh: `https://garanggati-rss-proxy.<subdomain>.workers.dev`) dan ganti `REPLACE_WITH_CLOUDFLARE_WORKER_URL` di `rss-config.js`.
-4. Commit dan push perubahan `rss-config.js` ke `main` agar GitHub Actions membangun ulang situs.
+1. Masuk ke [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → buat atau pilih Worker.
+2. Deploy kode dari `workers/cointelegraph-rss-proxy/worker.js`.
+3. Tambahkan custom domain `rss.garanggati.web.id` pada Worker. Situs memakai endpoint `https://rss.garanggati.web.id/`.
+4. Untuk meminta feed tertentu, kirim URL feed penuh sebagai parameter `url`, misalnya `?url=https%3A%2F%2Fcointelegraph.com%2Frss%2Ftag%2Fbitcoin`. Worker hanya meneruskan URL yang terdaftar pada `FEED_URLS`.
+5. Untuk perubahan konfigurasi situs, commit dan push ke `main`; GitHub Actions akan membangun ulang situs.
 
-Worker hanya meneruskan daftar URL RSS Cointelegraph yang diizinkan (`?feed=bitcoin|business|technology|...`) dan membatasi header `Access-Control-Allow-Origin` ke `https://garanggati.web.id`, `https://www.garanggati.web.id`, serta `localhost` untuk pengujian lokal.
+Worker juga menerima parameter lama `feed=bitcoin|business|technology|...` untuk kompatibilitas.
 
 ## Donasi Web3
 

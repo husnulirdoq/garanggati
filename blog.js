@@ -223,9 +223,9 @@ const newsFeed = document.querySelector("#news-feed");
 const newsRefreshButton = document.querySelector("#news-refresh");
 const newsLastUpdated = document.querySelector("#news-last-updated");
 const newsCategoryFeeds = [
-  { category: "bitcoin", feed: "bitcoin" },
-  { category: "keuangan", feed: "business" },
-  { category: "teknologi", feed: "technology" },
+  { category: "bitcoin", feedUrl: "https://cointelegraph.com/rss/tag/bitcoin" },
+  { category: "keuangan", feedUrl: "https://cointelegraph.com/rss/tag/business" },
+  { category: "teknologi", feedUrl: "https://cointelegraph.com/rss/tag/technology" },
 ];
 const newsItemsLimit = 6;
 const newsRefreshIntervalMs = 5 * 60 * 1000;
@@ -320,13 +320,12 @@ function makeNewsCard(item) {
   return card;
 }
 
-async function fetchCategoryRss(category, feed) {
+async function fetchCategoryRss(category, feedUrl) {
   const grid = document.querySelector(`#news-grid-${category}`);
   if (!grid) return;
 
   const requestUrl = new URL(rssProxyUrl);
-  requestUrl.searchParams.set("feed", feed);
-  requestUrl.searchParams.set("_t", String(Date.now()));
+  requestUrl.searchParams.set("url", feedUrl);
 
   const response = await fetch(requestUrl.toString(), { cache: "no-store" });
   if (!response.ok) {
@@ -369,7 +368,7 @@ async function refreshNewsFeeds() {
   }
 
   const results = await Promise.allSettled(
-    newsCategoryFeeds.map(({ category, feed }) => fetchCategoryRss(category, feed)),
+    newsCategoryFeeds.map(({ category, feedUrl }) => fetchCategoryRss(category, feedUrl)),
   );
 
   let successCount = 0;

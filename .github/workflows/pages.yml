@@ -31,7 +31,7 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
       - name: Test service worker cache behavior
-        run: node --test tests/service-worker.test.js
+        run: node --test tests/service-worker.test.js tests/rss-proxy.test.js
       - name: Bundle browser apps
         run: npm run build:js
       - name: Set up Python

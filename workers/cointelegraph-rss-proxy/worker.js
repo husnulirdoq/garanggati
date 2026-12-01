@@ -39,6 +39,26 @@ function jsonError(status, message, origin) {
   return new Response(JSON.stringify({ error: message }), { status, headers });
 }
 
+function resolveUpstreamUrl(url) {
+  const requestedUrl = url.searchParams.get("url");
+  if (requestedUrl !== null) {
+    try {
+      const parsedUrl = new URL(requestedUrl);
+      return parsedUrl.origin === "https://cointelegraph.com" &&
+        !parsedUrl.search &&
+        !parsedUrl.hash &&
+        Object.values(FEED_URLS).includes(parsedUrl.href)
+        ? parsedUrl.href
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const feedKey = (url.searchParams.get("feed") || "bitcoin").toLowerCase();
+  return FEED_URLS[feedKey] || null;
+}
+
 export default {
   async fetch(request) {
     const origin = request.headers.get("Origin") ?? "";
@@ -59,12 +79,11 @@ export default {
     }
 
     const url = new URL(request.url);
-    const feedKey = (url.searchParams.get("feed") || "bitcoin").toLowerCase();
-    const upstreamUrl = FEED_URLS[feedKey];
+    const upstreamUrl = resolveUpstreamUrl(url);
     if (!upstreamUrl) {
       return jsonError(
         400,
-        `Unknown feed "${feedKey}". Allowed feeds: ${Object.keys(FEED_URLS).join(", ")}.`,
+        `Unknown or disallowed feed. Allowed feeds: ${Object.keys(FEED_URLS).join(", ")}.`,
         origin,
       );
     }
@@ -73,8 +92,8 @@ export default {
       const upstreamResponse = await fetch(upstreamUrl, {
         method: request.method,
         cf: {
-          cacheTtl: 0,
-          cacheEverything: false,
+          cacheTtl: 300,
+          cacheEverything: true,
         },
         headers: {
           "User-Agent": "Garanggati-RSS-Reader/1.0 (+https://garanggati.web.id)",
@@ -92,8 +111,7 @@ export default {
 
       const headers = corsHeaders(origin);
       headers.set("Content-Type", "application/xml; charset=utf-8");
-      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("Pragma", "no-cache");
+      headers.set("Cache-Control", "public, max-age=300, s-maxage=300");
 
       return new Response(request.method === "HEAD" ? null : upstreamResponse.body, {
         status: 200,

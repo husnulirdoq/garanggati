@@ -1,4 +1,4 @@
-export const rssProxyUrl = "https://garanggati-rss-proxy.husnulirdoq.workers.dev";
+export const rssProxyUrl = "https://rss.garanggati.web.id/";
 
 export const rssProxyConfigured =
   typeof rssProxyUrl === "string" &&
