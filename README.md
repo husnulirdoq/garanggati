@@ -13,6 +13,7 @@ Firebase Web config yang dipakai situs bukan password atau service-account key. 
 5. Salin nilai **User UID** tersebut, lalu ganti teks `REPLACE_WITH_ADMIN_UID` di `firestore.rules` dengan UID itu. Pertahankan tanda kutipnya.
 6. Di **Firestore Database**, buat database pada mode Production. Pilih lokasi yang paling dekat dengan pembaca; lokasi database tidak dapat diubah sesudah dibuat.
 7. Buka tab **Rules**, tempel isi `firestore.rules`, lalu tekan **Publish**. Aturan mengizinkan publik membaca tulisan yang terbit dan hanya UID admin yang mengubah data.
+   Build situs mengambil tulisan terbit dengan query `published == true`, agar permintaan cocok dengan aturan baca publik. Jika API atau aturan Firestore menolak query ini, build gagal alih-alih menerbitkan situs tanpa tulisan Firestore.
 8. Di **Authentication → Settings → Authorized domains**, tambahkan `garanggati.web.id`. Tambahkan `localhost` untuk pengujian lokal bila belum tercantum.
 9. Commit perubahan `firebase-config.js` dan `firestore.rules` ke `main`. GitHub Actions akan membangun ulang situs.
 10. Buka `https://garanggati.web.id/admin/`, masuk dengan akun admin, lalu pilih **Impor tulisan dari Codespaces** untuk menambahkan artikel Markdown yang belum ada di Firestore. Artikel Firestore yang sudah ada tidak ditimpa.

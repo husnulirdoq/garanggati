@@ -1,7 +1,9 @@
+import io
 import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
@@ -33,6 +35,8 @@ class BlogBuildTests(unittest.TestCase):
 
             with patch.object(build, "POSTS_DIR", posts_directory), patch.object(
                 build, "OUTPUT", output_directory
+            ), patch.object(build, "fetch_firestore_posts", return_value=[]), patch.object(
+                build.shutil, "copytree"
             ):
                 build.build()
 
@@ -169,6 +173,54 @@ class BlogBuildTests(unittest.TestCase):
         self.assertNotIn("<script", result)
         self.assertNotIn("javascript:", result)
         self.assertIn("tautan", result)
+
+    def test_firestore_posts_query_filters_to_published_documents(self):
+        response_data = [
+            {
+                "document": {
+                    "name": "projects/ruang-41bfe/databases/(default)/documents/posts/public-post",
+                    "fields": {
+                        "title": {"stringValue": "Tulisan publik"},
+                        "slug": {"stringValue": "public-post"},
+                        "date": {"stringValue": "2026-01-02"},
+                        "category": {"stringValue": "Bahasa"},
+                        "excerpt": {"stringValue": "Ringkasan."},
+                        "body": {"stringValue": "<p>Isi.</p>"},
+                        "published": {"booleanValue": True},
+                    },
+                }
+            },
+            {"readTime": "2026-01-02T00:00:00Z"},
+        ]
+        captured_request = {}
+
+        def fake_urlopen(request, timeout):
+            captured_request["request"] = request
+            captured_request["timeout"] = timeout
+            return io.BytesIO(json.dumps(response_data).encode("utf-8"))
+
+        with patch.object(build.urllib.request, "urlopen", side_effect=fake_urlopen):
+            posts = build.fetch_firestore_posts()
+
+        query = json.loads(captured_request["request"].data)["structuredQuery"]
+        field_filter = query["where"]["fieldFilter"]
+        self.assertEqual(field_filter["field"]["fieldPath"], "published")
+        self.assertEqual(field_filter["op"], "EQUAL")
+        self.assertEqual(field_filter["value"], {"booleanValue": True})
+        self.assertEqual(posts[0]["slug"], "public-post")
+        self.assertEqual(captured_request["timeout"], 30)
+
+    def test_firestore_query_failure_fails_instead_of_dropping_posts(self):
+        failure = urllib.error.HTTPError(
+            "https://firestore.googleapis.com/",
+            403,
+            "PERMISSION_DENIED",
+            None,
+            io.BytesIO(b'{"error":{"message":"Missing or insufficient permissions."}}'),
+        )
+        with patch.object(build.urllib.request, "urlopen", side_effect=failure):
+            with self.assertRaisesRegex(RuntimeError, r"Firestore posts query gagal \(HTTP 403\)"):
+                build.fetch_firestore_posts()
 
 
 if __name__ == "__main__":

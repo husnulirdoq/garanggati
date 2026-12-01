@@ -615,32 +615,39 @@ def firestore_value(value):
 
 def fetch_firestore_posts():
     print(f"Sumber key Firestore: {'secret' if os.environ.get('FIREBASE_BUILD_API_KEY') else 'fallback'}")
-    base = (
+    endpoint = (
         f"https://firestore.googleapis.com/v1/projects/{FIREBASE_PROJECT_ID}"
-        f"/databases/(default)/documents/posts"
+        "/databases/(default)/documents:runQuery"
     )
-    documents = []
-    page_token = ""
+    request = urllib.request.Request(
+        f"{endpoint}?key={quote(FIREBASE_API_KEY, safe='')}",
+        data=json.dumps({
+            "structuredQuery": {
+                "from": [{"collectionId": "posts"}],
+                "where": {
+                    "fieldFilter": {
+                        "field": {"fieldPath": "published"},
+                        "op": "EQUAL",
+                        "value": {"booleanValue": True},
+                    }
+                },
+            }
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
     try:
-        while True:
-            query = f"?key={FIREBASE_API_KEY}&pageSize=300"
-            if page_token:
-                query += f"&pageToken={quote(page_token)}"
-            with urllib.request.urlopen(base + query, timeout=30) as response:
-                payload = json.load(response)
-            documents.extend(payload.get("documents", []))
-            page_token = payload.get("nextPageToken", "")
-            if not page_token:
-                break
+        with urllib.request.urlopen(request, timeout=30) as response:
+            rows = json.load(response)
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", "replace")
-        print(f"Peringatan: Firestore HTTP {error.code}. Detail: {detail}")
-        return []
-    except Exception as error:
-        print(f"Peringatan: post Firestore gagal diambil ({error}). Build lanjut tanpa post Firestore.")
-        return []
+        raise RuntimeError(
+            f"Firestore posts query gagal (HTTP {error.code}): {detail}"
+        ) from error
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Firestore posts query gagal: {error}") from error
 
-
+    documents = [row["document"] for row in rows if "document" in row]
     posts = []
     for document in documents:
         data = {key: firestore_value(value) for key, value in document.get("fields", {}).items()}
