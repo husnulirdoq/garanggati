@@ -2,7 +2,9 @@ const FEED_URLS = {
   all: "https://cointelegraph.com/rss",
   bitcoin: "https://cointelegraph.com/rss/tag/bitcoin",
   business: "https://cointelegraph.com/rss/tag/business",
-  finance: "https://feeds.bloomberg.com/markets/news.rss",
+  finance: "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+  finance_markets: "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+  marketwatch: "https://www.marketwatch.com/rss/topstories",
   markets: "https://cointelegraph.com/rss/tag/markets",
   regulation: "https://cointelegraph.com/rss/tag/regulation",
   ai: "https://cointelegraph.com/rss/tag/ai",
@@ -96,7 +98,7 @@ export default {
           cacheEverything: true,
         },
         headers: {
-          "User-Agent": "Garanggati-RSS-Reader/1.0 (+https://garanggati.web.id)",
+          "User-Agent": "Mozilla/5.0 (compatible; Garanggati-RSS-Reader/1.0; +https://garanggati.web.id)",
           Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
         },
       });

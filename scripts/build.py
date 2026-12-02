@@ -314,10 +314,10 @@ def build_home(posts):
         </section>
         <section class="news-section" id="news-keuangan" data-news-category="keuangan" aria-labelledby="news-keuangan-heading">
           <div class="news-heading">
-            <div><p class="eyebrow">KEUANGAN & BISNIS · BLOOMBERG</p><h2 id="news-keuangan-heading">Keuangan<span class="brand-period">.</span></h2></div>
+            <div><p class="eyebrow">KEUANGAN & BISNIS · CNBC & MARKETWATCH</p><h2 id="news-keuangan-heading">Keuangan<span class="brand-period">.</span></h2></div>
             <p>Inflasi, suku bunga, bisnis, pasar, dan ekonomi global.</p>
           </div>
-          <p class="news-status" id="news-status-keuangan" role="status" aria-live="polite">Memuat berita Bloomberg...</p>
+          <p class="news-status" id="news-status-keuangan" role="status" aria-live="polite">Memuat berita CNBC dan MarketWatch...</p>
           <div class="news-grid" id="news-grid-keuangan"></div>
         </section>
         <section class="news-section" id="news-teknologi" data-news-category="teknologi" aria-labelledby="news-teknologi-heading">
@@ -328,7 +328,7 @@ def build_home(posts):
           <p class="news-status" id="news-status-teknologi" role="status" aria-live="polite">Memuat Hugging Face Daily Papers...</p>
           <div class="news-grid" id="news-grid-teknologi"></div>
         </section>
-        <p class="news-disclaimer">Bitcoin bersumber dari feed RSS publik Cointelegraph; Keuangan dari Bloomberg; Teknologi dari Hugging Face Daily Papers. Hak cipta dan isi artikel sepenuhnya milik masing-masing penerbit; informasi ini bukan saran investasi atau keuangan.</p>
+        <p class="news-disclaimer">Bitcoin bersumber dari feed RSS Cointelegraph; Keuangan dari CNBC dan MarketWatch; Teknologi dari Hugging Face Daily Papers. Kartu hanya menampilkan judul, sumber, tanggal, dan tautan ke artikel asli. Hak cipta isi artikel tetap milik penerbit; informasi ini bukan saran investasi atau keuangan.</p>
       </div>
       <section class="btc-section" id="btc-live" aria-labelledby="btc-heading">
         <div class="btc-heading">

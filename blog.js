@@ -223,8 +223,20 @@ const newsFeed = document.querySelector("#news-feed");
 const newsRefreshButton = document.querySelector("#news-refresh");
 const newsLastUpdated = document.querySelector("#news-last-updated");
 const newsCategoryFeeds = [
-  { category: "bitcoin", sourceName: "Cointelegraph", feedUrl: "https://cointelegraph.com/rss/tag/bitcoin" },
-  { category: "keuangan", sourceName: "Bloomberg", feedUrl: "https://feeds.bloomberg.com/markets/news.rss" },
+  {
+    category: "bitcoin",
+    sourceName: "Cointelegraph",
+    feeds: [{ sourceName: "Cointelegraph", feedKey: "bitcoin" }],
+  },
+  {
+    category: "keuangan",
+    sourceName: "CNBC dan MarketWatch",
+    feeds: [
+      { sourceName: "CNBC", feedKey: "finance" },
+      { sourceName: "CNBC Markets", feedKey: "finance_markets" },
+      { sourceName: "MarketWatch", feedKey: "marketwatch" },
+    ],
+  },
   { category: "teknologi", sourceName: "Hugging Face Daily Papers", apiUrl: "https://huggingface.co/api/daily_papers?limit=20" },
 ];
 const newsItemsLimit = 6;
@@ -351,10 +363,11 @@ function makeNewsCard(item) {
   return card;
 }
 
-async function fetchCategoryNews(category, sourceName, feedUrl, apiUrl) {
+async function fetchCategoryNews(category, feeds, apiUrl) {
   const grid = document.querySelector(`#news-grid-${category}`);
   if (!grid) return;
 
+  let failedFeeds = [];
   let items;
   if (apiUrl) {
     const response = await fetch(apiUrl, { cache: "no-store" });
@@ -366,17 +379,55 @@ async function fetchCategoryNews(category, sourceName, feedUrl, apiUrl) {
       sourceLabel: "Baca paper di Hugging Face ",
     }));
   } else {
-    const requestUrl = new URL(rssProxyUrl);
-    requestUrl.searchParams.set("url", feedUrl);
+    const results = await Promise.allSettled(feeds.map(async ({ sourceName: feedSourceName, feedKey, feedUrl }) => {
+      const requestUrl = new URL(rssProxyUrl);
+      if (feedKey) {
+        requestUrl.searchParams.set("feed", feedKey);
+      } else {
+        requestUrl.searchParams.set("url", feedUrl);
+      }
 
-    const response = await fetch(requestUrl.toString(), { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    items = parseRss(await response.text(), sourceName).map((item) => ({
-      ...item,
-      sourceLabel: `Baca di ${sourceName} `,
+      const response = await fetch(requestUrl.toString(), { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return parseRss(await response.text(), feedSourceName).map((item) => ({
+        ...item,
+        sourceLabel: `Baca di ${feedSourceName} `,
+      }));
     }));
+    failedFeeds = results
+      .map((result, index) => ({ result, feed: feeds[index] }))
+      .filter(({ result }) => result.status === "rejected");
+    const successfulItems = results
+      .filter((result) => result.status === "fulfilled")
+      .flatMap((result) => result.value);
+
+    for (const { result, feed } of failedFeeds) {
+      console.error(`Feed ${feed.sourceName} gagal dimuat.`, result.reason);
+    }
+    if (failedFeeds.length > 0 && failedFeeds.length === feeds.length) {
+      throw new Error(failedFeeds
+        .map(({ result, feed }) => `${feed.sourceName}: ${result.reason?.message || "kesalahan jaringan"}`)
+        .join("; "));
+    }
+
+    const uniqueItems = new Map();
+    for (const item of successfulItems) {
+      if (!uniqueItems.has(item.link)) uniqueItems.set(item.link, item);
+    }
+    items = [...uniqueItems.values()]
+      .sort((a, b) => {
+        const aDate = Date.parse(a.pubDate);
+        const bDate = Date.parse(b.pubDate);
+        return (Number.isFinite(bDate) ? bDate : 0) - (Number.isFinite(aDate) ? aDate : 0);
+      })
+      .slice(0, newsItemsLimit);
+
+    if (!items.length && failedFeeds.length) {
+      setNewsStatus(category, `Feed ${failedFeeds.map(({ feed }) => feed.sourceName).join(", ")} gagal dimuat; feed lainnya belum memiliki berita.`, true);
+      return;
+    }
   }
 
   if (!items.length) {
@@ -386,7 +437,13 @@ async function fetchCategoryNews(category, sourceName, feedUrl, apiUrl) {
   }
 
   grid.replaceChildren(...items.map(makeNewsCard));
-  setNewsStatus(category, "");
+  setNewsStatus(
+    category,
+    failedFeeds.length
+      ? `Sebagian feed gagal dimuat: ${failedFeeds.map(({ feed }) => feed.sourceName).join(", ")}.`
+      : "",
+    Boolean(failedFeeds.length),
+  );
 }
 
 async function refreshNewsFeeds() {
@@ -414,8 +471,8 @@ async function refreshNewsFeeds() {
   }
 
   const results = await Promise.allSettled(
-    newsCategoryFeeds.map(({ category, sourceName, feedUrl, apiUrl }) =>
-      fetchCategoryNews(category, sourceName, feedUrl, apiUrl)),
+    newsCategoryFeeds.map(({ category, feeds, apiUrl }) =>
+      fetchCategoryNews(category, feeds, apiUrl)),
   );
 
   let successCount = 0;

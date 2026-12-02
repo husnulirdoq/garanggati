@@ -31,19 +31,26 @@ test("proxies allowlisted feed URLs and enables five-minute caching", async () =
   assert.equal(await response.text(), "<rss />");
 });
 
-test("proxies the Bloomberg markets RSS feed", async () => {
-  const upstreamUrl = "https://feeds.bloomberg.com/markets/news.rss";
-  let upstreamRequest;
-  const response = await withMockedFetch(async (url) => {
-    upstreamRequest = url;
-    return new Response("<rss />", { status: 200 });
-  }, () => rssWorker.fetch(new Request(
-    `https://rss.garanggati.web.id/?url=${encodeURIComponent(upstreamUrl)}`,
-    { headers: { Origin: "https://garanggati.web.id" } },
-  )));
+test("proxies the configured CNBC and MarketWatch feed keys", async () => {
+  const feeds = [
+    ["finance", "https://www.cnbc.com/id/100003114/device/rss/rss.html"],
+    ["finance_markets", "https://www.cnbc.com/id/10000664/device/rss/rss.html"],
+    ["marketwatch", "https://www.marketwatch.com/rss/topstories"],
+  ];
 
-  assert.equal(response.status, 200);
-  assert.equal(upstreamRequest, upstreamUrl);
+  for (const [feedKey, upstreamUrl] of feeds) {
+    let upstreamRequest;
+    const response = await withMockedFetch(async (url) => {
+      upstreamRequest = url;
+      return new Response("<rss />", { status: 200 });
+    }, () => rssWorker.fetch(new Request(
+      `https://rss.garanggati.web.id/?feed=${feedKey}`,
+      { headers: { Origin: "https://garanggati.web.id" } },
+    )));
+
+    assert.equal(response.status, 200, feedKey);
+    assert.equal(upstreamRequest, upstreamUrl, feedKey);
+  }
 });
 
 test("rejects upstream URLs outside the configured feed allowlist", async () => {

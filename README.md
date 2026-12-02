@@ -44,17 +44,17 @@ Karena GitHub Pages tidak menjalankan server, isi Firestore dimuat oleh browser.
 
 ## Newsfeed
 
-Halaman utama memiliki bagian headline Bitcoin, Keuangan, dan Teknologi. Bitcoin memakai feed Cointelegraph (`/rss/tag/bitcoin`), Keuangan memakai feed Markets Bloomberg (`https://feeds.bloomberg.com/markets/news.rss`), dan Teknologi memakai Hugging Face Daily Papers (`https://huggingface.co/papers`). RSS Cointelegraph dan Bloomberg diteruskan melalui Cloudflare Worker di `https://rss.garanggati.web.id/`; Worker membatasi feed yang diizinkan, memakai cache edge lima menit, dan memberi akses CORS untuk domain situs serta localhost. Daily Papers diambil langsung dari Hugging Face.
+Halaman utama memiliki bagian headline Bitcoin, Keuangan, dan Teknologi. Bitcoin memakai Cointelegraph; Keuangan menggabungkan feed CNBC Top News, CNBC Finance, dan MarketWatch Top Stories; Teknologi memakai Hugging Face Daily Papers. RSS berita diteruskan melalui Cloudflare Worker di `https://rss.garanggati.web.id/`; Worker membatasi feed yang diizinkan, memakai cache edge lima menit, dan memberi akses CORS untuk domain situs serta localhost. Kartu berita hanya menampilkan judul, sumber, tanggal, dan tautan ke artikel asli—bukan isi artikel.
 
 ### Setup Cloudflare Worker untuk RSS CORS (gratis)
 
 1. Masuk ke [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → buat atau pilih Worker.
 2. Deploy kode dari `workers/cointelegraph-rss-proxy/worker.js`.
 3. Tambahkan custom domain `rss.garanggati.web.id` pada Worker. Situs memakai endpoint `https://rss.garanggati.web.id/`.
-4. Untuk meminta feed tertentu, kirim URL feed penuh sebagai parameter `url`, misalnya `?url=https%3A%2F%2Ffeeds.bloomberg.com%2Fmarkets%2Fnews.rss`. Worker hanya meneruskan URL yang terdaftar pada `FEED_URLS`.
+4. Worker menerima feed melalui key seperti `?feed=finance`, `?feed=finance_markets`, atau `?feed=marketwatch`. Worker hanya meneruskan feed yang terdaftar pada `FEED_URLS`.
 5. Untuk perubahan konfigurasi situs, commit dan push ke `main`; GitHub Actions akan membangun ulang situs.
 
-Worker juga menerima parameter lama `feed=bitcoin|business|technology|...` untuk kompatibilitas.
+Worker juga menerima parameter lama seperti `feed=bitcoin|business|technology|...` dan URL feed penuh melalui parameter `url`.
 
 ## Donasi Web3
 
