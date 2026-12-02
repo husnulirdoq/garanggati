@@ -212,7 +212,7 @@ def shell(title, description, body, canonical, extra_head="", og_type="website")
     <link rel="canonical" href="{escape(canonical)}">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/styles.css?v=10">
+    <link rel="stylesheet" href="/styles.css?v=11">
     <title>{escape(title)}</title>
     <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_MEASUREMENT_ID}"></script>
     <script>
@@ -253,7 +253,7 @@ def shell(title, description, body, canonical, extra_head="", og_type="website")
       </div>
       <a href="/admin/">Login admin <span aria-hidden="true">↗</span></a>
     </footer>
-    <script type="module" src="/blog.js?v=13"></script>
+    <script type="module" src="/blog.js?v=14"></script>
   </body>
 </html>
 """
@@ -322,13 +322,13 @@ def build_home(posts):
         </section>
         <section class="news-section" id="news-teknologi" data-news-category="teknologi" aria-labelledby="news-teknologi-heading">
           <div class="news-heading">
-            <div><p class="eyebrow">AI & TEKNOLOGI · COINTELEGRAPH</p><h2 id="news-teknologi-heading">Teknologi<span class="brand-period">.</span></h2></div>
-            <p>AI, LLM, teknologi konsumen, dan perkembangan digital.</p>
+            <div><p class="eyebrow">AI & RISET · HUGGING FACE DAILY PAPERS</p><h2 id="news-teknologi-heading">Teknologi<span class="brand-period">.</span></h2></div>
+            <p>Paper AI dan LLM pilihan harian dari komunitas riset Hugging Face.</p>
           </div>
-          <p class="news-status" id="news-status-teknologi" role="status" aria-live="polite">Memuat feed RSS Cointelegraph...</p>
+          <p class="news-status" id="news-status-teknologi" role="status" aria-live="polite">Memuat Hugging Face Daily Papers...</p>
           <div class="news-grid" id="news-grid-teknologi"></div>
         </section>
-        <p class="news-disclaimer">Headline dan tautan bersumber dari feed RSS publik Cointelegraph melalui proxy CORS stateless. Hak cipta dan isi artikel sepenuhnya milik Cointelegraph; informasi ini bukan saran investasi atau keuangan.</p>
+        <p class="news-disclaimer">Bitcoin dan Keuangan bersumber dari feed RSS publik Cointelegraph; Teknologi bersumber dari Hugging Face Daily Papers. Hak cipta dan isi artikel sepenuhnya milik masing-masing penerbit; informasi ini bukan saran investasi atau keuangan.</p>
       </div>
       <section class="btc-section" id="btc-live" aria-labelledby="btc-heading">
         <div class="btc-heading">

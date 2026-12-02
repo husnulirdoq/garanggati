@@ -225,7 +225,7 @@ const newsLastUpdated = document.querySelector("#news-last-updated");
 const newsCategoryFeeds = [
   { category: "bitcoin", feedUrl: "https://cointelegraph.com/rss/tag/bitcoin" },
   { category: "keuangan", feedUrl: "https://cointelegraph.com/rss/tag/business" },
-  { category: "teknologi", feedUrl: "https://cointelegraph.com/rss/tag/technology" },
+  { category: "teknologi", apiUrl: "https://huggingface.co/api/daily_papers?limit=20" },
 ];
 const newsItemsLimit = 6;
 const newsRefreshIntervalMs = 5 * 60 * 1000;
@@ -279,6 +279,33 @@ function parseCointelegraphRss(xmlText) {
     .slice(0, newsItemsLimit);
 }
 
+function parseDailyPapers(jsonText) {
+  const payload = JSON.parse(jsonText);
+  if (!Array.isArray(payload)) {
+    throw new Error("respons Hugging Face Daily Papers tidak valid");
+  }
+  return payload
+    .map((entry) => {
+      const paper = entry.paper ?? entry;
+      const id = paper.id ?? "";
+      const title = paper.title?.trim() ?? "";
+      const summary = paper.ai_summary?.trim() || paper.summary?.trim() || "";
+      const pubDate = paper.publishedAt || entry.publishedAt || "";
+      const author = paper.authors?.map((item) => item.name).filter(Boolean).join(", ")
+        || entry.submittedBy?.fullname
+        || "Hugging Face Daily Papers";
+      return {
+        title,
+        link: id ? `https://huggingface.co/papers/${encodeURIComponent(id)}` : "",
+        pubDate,
+        author,
+        summary,
+      };
+    })
+    .filter((item) => item.title && item.link)
+    .slice(0, newsItemsLimit);
+}
+
 function makeNewsCard(item) {
   const card = document.createElement("article");
   card.className = "news-card";
@@ -305,34 +332,53 @@ function makeNewsCard(item) {
   link.textContent = item.title;
   heading.append(link);
 
+  const summary = document.createElement("p");
+  summary.className = "news-summary";
+  summary.textContent = item.summary || "";
+
   const readLink = document.createElement("a");
   readLink.className = "read-link";
   readLink.href = item.link;
   readLink.target = "_blank";
   readLink.rel = "noopener noreferrer";
-  readLink.append(document.createTextNode("Baca di Cointelegraph "));
+  readLink.append(document.createTextNode(item.sourceLabel || "Baca sumber "));
   const arrow = document.createElement("span");
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
   readLink.append(arrow);
 
-  card.append(meta, heading, readLink);
+  card.append(meta, heading, summary, readLink);
   return card;
 }
 
-async function fetchCategoryRss(category, feedUrl) {
+async function fetchCategoryNews(category, feedUrl, apiUrl) {
   const grid = document.querySelector(`#news-grid-${category}`);
   if (!grid) return;
 
-  const requestUrl = new URL(rssProxyUrl);
-  requestUrl.searchParams.set("url", feedUrl);
+  let items;
+  if (apiUrl) {
+    const response = await fetch(apiUrl, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    items = parseDailyPapers(await response.text()).map((item) => ({
+      ...item,
+      sourceLabel: "Baca paper di Hugging Face ",
+    }));
+  } else {
+    const requestUrl = new URL(rssProxyUrl);
+    requestUrl.searchParams.set("url", feedUrl);
 
-  const response = await fetch(requestUrl.toString(), { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+    const response = await fetch(requestUrl.toString(), { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    items = parseCointelegraphRss(await response.text()).map((item) => ({
+      ...item,
+      sourceLabel: "Baca di Cointelegraph ",
+    }));
   }
-  const xmlText = await response.text();
-  const items = parseCointelegraphRss(xmlText);
+
   if (!items.length) {
     grid.replaceChildren();
     setNewsStatus(category, "Belum ada item berita dari feed ini.");
@@ -360,15 +406,15 @@ async function refreshNewsFeeds() {
     newsRefreshButton.disabled = true;
     newsRefreshButton.textContent = "Memuat ulang...";
   }
-  for (const { category } of newsCategoryFeeds) {
+  for (const { category, apiUrl } of newsCategoryFeeds) {
     const grid = document.querySelector(`#news-grid-${category}`);
     if (!grid?.children.length) {
-      setNewsStatus(category, "Memuat berita dari Cointelegraph...");
+      setNewsStatus(category, apiUrl ? "Memuat Hugging Face Daily Papers..." : "Memuat berita dari Cointelegraph...");
     }
   }
 
   const results = await Promise.allSettled(
-    newsCategoryFeeds.map(({ category, feedUrl }) => fetchCategoryRss(category, feedUrl)),
+    newsCategoryFeeds.map(({ category, feedUrl, apiUrl }) => fetchCategoryNews(category, feedUrl, apiUrl)),
   );
 
   let successCount = 0;
@@ -377,8 +423,10 @@ async function refreshNewsFeeds() {
     if (result.status === "fulfilled") {
       successCount += 1;
     } else {
-      console.error(`Feed Cointelegraph (${category}) gagal dimuat.`, result.reason);
-      setNewsStatus(category, `Feed Cointelegraph gagal dimuat: ${result.reason?.message || "kesalahan jaringan"}`, true);
+      const { apiUrl } = newsCategoryFeeds[index];
+      const sourceName = apiUrl ? "Hugging Face Daily Papers" : "Cointelegraph";
+      console.error(`Feed ${sourceName} (${category}) gagal dimuat.`, result.reason);
+      setNewsStatus(category, `Feed ${sourceName} gagal dimuat: ${result.reason?.message || "kesalahan jaringan"}`, true);
     }
   });
 

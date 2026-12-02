@@ -65,6 +65,7 @@ button { color: inherit; }
 .news-card h3 { margin: 13px 0 10px; font: 600 14px/1.5 "Segoe UI", sans-serif; }
 .news-card h3 a { text-decoration: none; }
 .news-card h3 a:hover { color: var(--green-dark); }
+.news-summary { margin: 0 0 10px; color: #85867f; font-size: 10px; line-height: 1.65; }
 .news-meta { display: flex; justify-content: space-between; gap: 10px; color: #96978c; font-size: 9px; }
 .news-source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .news-time { flex: 0 0 auto; }
