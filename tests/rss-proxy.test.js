@@ -31,6 +31,21 @@ test("proxies allowlisted feed URLs and enables five-minute caching", async () =
   assert.equal(await response.text(), "<rss />");
 });
 
+test("proxies the Bloomberg markets RSS feed", async () => {
+  const upstreamUrl = "https://feeds.bloomberg.com/markets/news.rss";
+  let upstreamRequest;
+  const response = await withMockedFetch(async (url) => {
+    upstreamRequest = url;
+    return new Response("<rss />", { status: 200 });
+  }, () => rssWorker.fetch(new Request(
+    `https://rss.garanggati.web.id/?url=${encodeURIComponent(upstreamUrl)}`,
+    { headers: { Origin: "https://garanggati.web.id" } },
+  )));
+
+  assert.equal(response.status, 200);
+  assert.equal(upstreamRequest, upstreamUrl);
+});
+
 test("rejects upstream URLs outside the configured feed allowlist", async () => {
   const response = await withMockedFetch(async () => {
     throw new Error("upstream must not be requested");

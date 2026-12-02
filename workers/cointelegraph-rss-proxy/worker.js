@@ -2,6 +2,7 @@ const FEED_URLS = {
   all: "https://cointelegraph.com/rss",
   bitcoin: "https://cointelegraph.com/rss/tag/bitcoin",
   business: "https://cointelegraph.com/rss/tag/business",
+  finance: "https://feeds.bloomberg.com/markets/news.rss",
   markets: "https://cointelegraph.com/rss/tag/markets",
   regulation: "https://cointelegraph.com/rss/tag/regulation",
   ai: "https://cointelegraph.com/rss/tag/ai",
@@ -44,8 +45,7 @@ function resolveUpstreamUrl(url) {
   if (requestedUrl !== null) {
     try {
       const parsedUrl = new URL(requestedUrl);
-      return parsedUrl.origin === "https://cointelegraph.com" &&
-        !parsedUrl.search &&
+      return !parsedUrl.search &&
         !parsedUrl.hash &&
         Object.values(FEED_URLS).includes(parsedUrl.href)
         ? parsedUrl.href
@@ -104,7 +104,7 @@ export default {
       if (!upstreamResponse.ok) {
         return jsonError(
           502,
-          `Upstream Cointelegraph returned HTTP ${upstreamResponse.status}.`,
+          `Upstream RSS returned HTTP ${upstreamResponse.status}.`,
           origin,
         );
       }

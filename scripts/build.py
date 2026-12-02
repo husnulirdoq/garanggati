@@ -253,7 +253,7 @@ def shell(title, description, body, canonical, extra_head="", og_type="website")
       </div>
       <a href="/admin/">Login admin <span aria-hidden="true">↗</span></a>
     </footer>
-    <script type="module" src="/blog.js?v=14"></script>
+    <script type="module" src="/blog.js?v=15"></script>
   </body>
 </html>
 """
@@ -301,7 +301,7 @@ def build_home(posts):
       </section>
       <div class="news-feed" id="news-feed">
         <div class="news-toolbar">
-          <p class="news-last-updated" id="news-last-updated" role="status" aria-live="polite">Cointelegraph RSS · siap dimuat</p>
+          <p class="news-last-updated" id="news-last-updated" role="status" aria-live="polite">Feed berita · siap dimuat</p>
           <button class="news-refresh-button" id="news-refresh" type="button">Muat ulang feed</button>
         </div>
         <section class="news-section" id="news-bitcoin" data-news-category="bitcoin" aria-labelledby="news-bitcoin-heading">
@@ -314,10 +314,10 @@ def build_home(posts):
         </section>
         <section class="news-section" id="news-keuangan" data-news-category="keuangan" aria-labelledby="news-keuangan-heading">
           <div class="news-heading">
-            <div><p class="eyebrow">KEUANGAN & BISNIS · COINTELEGRAPH</p><h2 id="news-keuangan-heading">Keuangan<span class="brand-period">.</span></h2></div>
+            <div><p class="eyebrow">KEUANGAN & BISNIS · BLOOMBERG</p><h2 id="news-keuangan-heading">Keuangan<span class="brand-period">.</span></h2></div>
             <p>Inflasi, suku bunga, bisnis, pasar, dan ekonomi global.</p>
           </div>
-          <p class="news-status" id="news-status-keuangan" role="status" aria-live="polite">Memuat feed RSS Cointelegraph...</p>
+          <p class="news-status" id="news-status-keuangan" role="status" aria-live="polite">Memuat berita Bloomberg...</p>
           <div class="news-grid" id="news-grid-keuangan"></div>
         </section>
         <section class="news-section" id="news-teknologi" data-news-category="teknologi" aria-labelledby="news-teknologi-heading">
@@ -328,7 +328,7 @@ def build_home(posts):
           <p class="news-status" id="news-status-teknologi" role="status" aria-live="polite">Memuat Hugging Face Daily Papers...</p>
           <div class="news-grid" id="news-grid-teknologi"></div>
         </section>
-        <p class="news-disclaimer">Bitcoin dan Keuangan bersumber dari feed RSS publik Cointelegraph; Teknologi bersumber dari Hugging Face Daily Papers. Hak cipta dan isi artikel sepenuhnya milik masing-masing penerbit; informasi ini bukan saran investasi atau keuangan.</p>
+        <p class="news-disclaimer">Bitcoin bersumber dari feed RSS publik Cointelegraph; Keuangan dari Bloomberg; Teknologi dari Hugging Face Daily Papers. Hak cipta dan isi artikel sepenuhnya milik masing-masing penerbit; informasi ini bukan saran investasi atau keuangan.</p>
       </div>
       <section class="btc-section" id="btc-live" aria-labelledby="btc-heading">
         <div class="btc-heading">
